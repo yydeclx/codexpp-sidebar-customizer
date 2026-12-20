@@ -10,7 +10,7 @@
 2. 搜索 **Codex++ 侧栏定制**，确认仓库为 [yydeclx/codexpp-sidebar-customizer](https://github.com/yydeclx/codexpp-sidebar-customizer)
 3. 安装并启用，在本地拓展中打开齿轮设置
 
-也可以从 [拓展广场](https://codexpp.cc/extensions.html?repo=yydeclx%2Fcodexpp-sidebar-customizer) 查看。找不到时先刷新社区列表，或使用下方的 ZIP 安装方式
+如果搜索不到，请先刷新社区列表，或使用下方的 ZIP 安装方式
 
 ## 六个独立开关
 
