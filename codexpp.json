@@ -1,9 +1,9 @@
 {
   "id": "hide-codexpp-sidebar-remix",
   "name": "Codex++ 侧栏定制",
-  "version": "0.3.0",
+  "version": "0.8.0",
   "icon": "assets/icon.svg",
-  "description": "可切换 Codex++、任务面板和拓展的侧栏图标，独立隐藏已连接绿点或指定入口，保留连接异常提示。",
+  "description": "把 Codex++、任务面板和拓展放进一行。四套布局、36 枚图标、入口排序与收纳、异常状态提醒、分平台备份和可选加密同步。",
   "engines": {
     "codexpp": 1
   },
@@ -40,6 +40,21 @@
       "type": "boolean",
       "title": "使用新版侧栏图标（Codex++、任务面板、拓展）",
       "default": true
+    },
+    "device": {
+      "type": "string",
+      "title": "本机平台（自动识别）",
+      "default": ""
+    },
+    "profiles": {
+      "type": "text",
+      "title": "Windows 与 Mac 侧栏外观（请使用可视化设置）",
+      "default": ""
+    },
+    "history": {
+      "type": "text",
+      "title": "本机布局备份（自动维护）",
+      "default": ""
     }
   },
   "remixedFrom": {
@@ -57,5 +72,11 @@
     "icons"
   ],
   "preview": "assets/preview.png",
-  "repository": "yydeclx/codexpp-sidebar-customizer"
+  "repository": "yydeclx/codexpp-sidebar-customizer",
+  "settings": {
+    "page": "settings.html"
+  },
+  "backend": {
+    "script": "backend/sync.mjs"
+  }
 }
