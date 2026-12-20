@@ -1,7 +1,7 @@
 {
   "id": "hide-codexpp-sidebar-remix",
   "name": "Codex++ 侧栏定制",
-  "version": "0.2.5",
+  "version": "0.3.0",
   "icon": "assets/icon.svg",
   "description": "可切换 Codex++、任务面板和拓展的侧栏图标，独立隐藏已连接绿点或指定入口，保留连接异常提示。",
   "engines": {

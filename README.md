@@ -38,11 +38,19 @@
 
 确认该目录下直接包含 `codexpp.json`、`main.js` 和 `assets/`，然后在管理器中热重载拓展并启用。换电脑时需单独设置开关
 
+## 在 Mac 上使用
+
+优先通过社区安装。手动安装时，可以在 Finder 按 `⌘ ⇧ G`，输入 `~/.config/Codex++/user_scripts/`。如果解压后的文件夹带有版本号，请将文件夹改名为 `hide-codexpp-sidebar-remix` 后放进去，避免同一个拓展加载两次
+
+展开侧栏时，图标跟随系统界面中的按钮大小。收起到图标栏时，图标在按钮内居中，连接异常提示显示在右上角。深浅色随宿主切换，无需额外配置
+
 ## 运行方式与兼容性
 
 本拓展仅运行页面脚本 `main.js`，通过样式表调整侧栏外观，不读取会话内容、不发起网络请求，也不改变后端连接状态。状态点跟随 Codex++ 自身的检测结果
 
-已在 Windows 版 Codex++ 验证。其他平台未实机验证。若 Codex++ 更新后侧栏结构发生变化，可在 [Issues](https://github.com/yydeclx/codexpp-sidebar-customizer/issues) 附上系统版本、Codex++ 版本和已遮挡私人信息的侧栏截图
+已在 Windows 版 Codex++ 验证。macOS 15 的 Apple Silicon 和 Intel 环境均通过了 [Chrome 渲染测试](https://github.com/yydeclx/codexpp-sidebar-customizer/actions/runs/50617994929)，覆盖模拟侧栏的 1× / 2× 显示、中英文、浅深色和两种导航布局。尚未在 Mac 版 Codex++ 客户端及 Linux 实机验证
+
+若 Codex++ 更新后侧栏结构发生变化，可在 [Issues](https://github.com/yydeclx/codexpp-sidebar-customizer/issues) 附上系统版本、Codex++ 版本和已遮挡私人信息的侧栏截图
 
 ## 致谢与许可
 
