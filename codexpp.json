@@ -1,0 +1,61 @@
+{
+  "id": "hide-codexpp-sidebar-remix",
+  "name": "Codex++ 侧栏定制",
+  "version": "0.2.4",
+  "icon": "assets/icon.svg",
+  "description": "可切换 Codex++、任务面板和拓展的侧栏图标，独立隐藏已连接绿点或指定入口，保留连接异常提示。",
+  "engines": {
+    "codexpp": 1
+  },
+  "renderer": [
+    "main.js"
+  ],
+  "config": {
+    "main": {
+      "type": "boolean",
+      "title": "隐藏 Codex++ 主页入口",
+      "default": false
+    },
+    "connectedDot": {
+      "type": "boolean",
+      "title": "隐藏正常连接绿点，保留黄色和红色提示",
+      "default": true
+    },
+    "extensions": {
+      "type": "boolean",
+      "title": "隐藏拓展页入口",
+      "default": false
+    },
+    "recommendations": {
+      "type": "boolean",
+      "title": "隐藏推荐内容页入口",
+      "default": false
+    },
+    "tasks": {
+      "type": "boolean",
+      "title": "隐藏任务面板入口",
+      "default": false
+    },
+    "customIcons": {
+      "type": "boolean",
+      "title": "使用新版侧栏图标（Codex++、任务面板、拓展）",
+      "default": true
+    }
+  },
+  "remixedFrom": {
+    "id": "hide-codexpp-sidebar",
+    "repo": "YOUIMARK/codexpp-hide-codexpp-sidebar"
+  },
+  "author": "yydeclx",
+  "homepage": "https://github.com/yydeclx/codexpp-sidebar-customizer",
+  "license": "MIT",
+  "keywords": [
+    "侧栏",
+    "图标",
+    "连接状态",
+    "sidebar",
+    "icons"
+  ],
+  "preview": "assets/preview.png",
+  "repository": "yydeclx/codexpp-sidebar-customizer"
+}

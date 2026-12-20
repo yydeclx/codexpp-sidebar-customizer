@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Codex++ 侧栏定制">
+  <defs>
+    <linearGradient id="top" x1="0" y1="0" x2="1" y2="0.6">
+      <stop stop-color="#27E6C4"/>
+      <stop offset="1" stop-color="#00ACF5"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0.65" y2="1">
+      <stop stop-color="#0BAAFF"/>
+      <stop offset="1" stop-color="#2344E9"/>
+    </linearGradient>
+    <linearGradient id="rail" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#13DCCD"/>
+      <stop offset="1" stop-color="#009FF5"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0.85" y1="0" x2="0.15" y2="1">
+      <stop stop-color="#9348FF"/>
+      <stop offset="1" stop-color="#4034D8"/>
+    </linearGradient>
+    <clipPath id="cube">
+      <path d="M56 8.4Q64 4.2 72 8.4L108 27.3Q116 31.5 116 40.5V87.5Q116 96.5 108 100.7L72 119.6Q64 123.8 56 119.6L20 100.7Q12 96.5 12 87.5V40.5Q12 31.5 20 27.3Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#cube)">
+    <path fill="url(#top)" d="M8 4H120V64H8Z"/>
+    <path fill="url(#panel)" d="M10 30 64 58.35V126H10Z"/>
+    <path fill="url(#rail)" d="M10 30 29 39.98V112H10Z"/>
+    <path fill="url(#side)" d="M64 58.35 118 30V126H64Z"/>
+    <path fill="none" stroke="white" stroke-width="5" d="M9 29.48 64 58.35 119 29.48M64 58.35V125M29 40V109"/>
+    <path fill="none" stroke="white" stroke-width="8" stroke-linecap="round" d="M78 81.3 102 68.7M90 60.5V89.5"/>
+  </g>
+</svg>
