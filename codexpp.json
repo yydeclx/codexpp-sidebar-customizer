@@ -1,9 +1,9 @@
 {
   "id": "hide-codexpp-sidebar-remix",
   "name": "Codex++ 侧栏定制",
-  "version": "0.8.2",
+  "version": "1.0.0",
   "icon": "assets/icon.svg",
-  "description": "将侧栏入口合为一行，自定义图标和顺序",
+  "description": "自动置顶进行中和未读会话，保留已读供随时清理。自定义侧栏布局、图标和顺序",
   "engines": {
     "codexpp": 1
   },

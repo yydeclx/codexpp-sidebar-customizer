@@ -114,6 +114,10 @@ const SYSTEMS = ['windows','mac'];
 const GROUPS = ['main','tasks','extensions'];
 const ENTRIES = [...GROUPS, 'recommendations'];
 const PRESETS = ['native','refined','compact','focus'];
+const RUNNING_GROUP_DEFAULTS = {
+  sidebarRunningGroup:true, sidebarRunningGroupKeepUnread:true, sidebarRunningGroupKeepRead:true
+};
+const RUNNING_GROUP_FIELDS = Object.keys(RUNNING_GROUP_DEFAULTS);
 const MODES = ['rows','one','auto','focus'];
 const VISIBILITY = ['show','more','hidden'];
 const DENSITY = ['tight','regular','loose'];
@@ -151,7 +155,7 @@ function escapeText(s) {
 function fallbackJSON(raw, fallback) {
   try { return JSON.parse(raw); } catch { return fallback; }
 }
-function preset(name='compact') {
+function appearancePreset(name) {
   const focus=name==='focus', native=name==='native', compact=name==='compact';
   return {
     layout:focus ? 'focus' : compact ? 'one' : 'rows',
@@ -165,7 +169,14 @@ function preset(name='compact') {
     weight:'normal', size:'system', ink:'system', color:'#3469d8'
   };
 }
-function presetOf(p) { return PRESETS.find(id => equal(p,preset(id))) || 'custom'; }
+function preset(name='compact') {
+  return {...appearancePreset(name),...RUNNING_GROUP_DEFAULTS};
+}
+function presetOf(p) {
+  const appearance={...p};
+  for (const k of RUNNING_GROUP_FIELDS) delete appearance[k];
+  return PRESETS.find(id => equal(appearance,appearancePreset(id))) || 'custom';
+}
 function cleanName(s) {
   return Array.from(String(s).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]/gu,'').trim()).slice(0,24).join('');
 }
@@ -179,6 +190,10 @@ function onlyKeys(o, keys, partial=false) {
 // Always rebuild a whitelist. Neither exported files nor backups include host state.
 function profile(raw) {
   const p = preset();
+  // Older v1 profiles omit the entire group. A partial group is invalid.
+  if (isObject(raw) && RUNNING_GROUP_FIELDS.every(k=>!Object.hasOwn(raw,k))) {
+    raw={...raw,...RUNNING_GROUP_DEFAULTS};
+  }
   onlyKeys(raw,Object.keys(p));
   const choices = {layout:MODES,density:DENSITY,marks:MARKS,weight:WEIGHTS,size:SIZES,ink:COLORS};
   for (const [k,options] of Object.entries(choices)) {
@@ -196,7 +211,7 @@ function profile(raw) {
   for (const k of GROUPS) {
     requireShape(ICONS[k].some(a=>a.id===raw.icons[k])); p.icons[k]=raw.icons[k];
   }
-  for (const k of ['connectedDot','customIcons']) {
+  for (const k of ['connectedDot','customIcons',...RUNNING_GROUP_FIELDS]) {
     requireShape(typeof raw[k]==='boolean'); p[k]=raw[k];
   }
   requireShape(typeof raw.color==='string' && /^#[a-f0-9]{6}$/i.test(raw.color));
@@ -325,6 +340,10 @@ section:last-child{border-bottom:0}
 .setting{min-height:28px}
 .setting > div:first-child{flex:1;min-width:70px}
 .setting p{margin-top:2px}
+.running-group .setting{flex-wrap:nowrap}
+.running-group .setting > div:first-child{min-width:0;overflow-wrap:anywhere}
+.running-options{background:var(--subtle);border-radius:9px;padding:10px 12px}
+.running-options .setting + .setting{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
 .presets {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 .preset{display:grid;gap:6px;justify-items:center;min-width:0;text-align:center;padding:10px 3px 8px;border-radius:10px}
 .preset > svg{width:49px;height:29px}
@@ -384,6 +403,7 @@ textarea{width:100%;min-height:76px;resize:vertical;overflow-wrap:anywhere;font:
   .setting .chips{max-width:100%}
 }
 @container cc (max-width:300px) {
+  .running-options{padding-inline:8px}
   .presets{grid-template-columns:1fr 1fr}
   .entry{grid-template-columns:12px 15px minmax(38px,1fr) auto}
   .tools{grid-column:3/-1;justify-content:flex-end}
@@ -398,7 +418,26 @@ function choices(field,options,selected,title) {
   return `<div class="chips" role="group" aria-label="${title}">${options.map(id=>chip(field,id,id===selected)).join('')}</div>`;
 }
 function toggle(field,on,title,desc='') {
-  return `<div class="setting"><div>${title}${desc?'<p>'+desc+'</p>':''}</div><button type="button" role="switch" aria-label="${title}" aria-checked="${on}" data-do="${field}"></button></div>`;
+  const descId=field+'-description';
+  const detail=desc?`<p id="${descId}">${desc}</p>`:'';
+  const describedBy=desc?` aria-describedby="${descId}"`:'';
+  return `<div class="setting"><div>${title}${detail}</div>
+    <button type="button" role="switch" aria-label="${title}"${describedBy} aria-checked="${on}" data-do="${field}"></button></div>`;
+}
+function runningGroupForm(p) {
+  const title=tr('侧栏进行中会话监控分组','Sidebar running conversations group');
+  return `<section class="running-group">
+    ${toggle('sidebarRunningGroup',p.sidebarRunningGroup,title,
+      tr('在侧栏顶部置顶展示运行中会话、子任务与等待确认提醒，空闲自动隐藏。','Pin active chats, subagents, and approval alerts at the top of the sidebar; hides when idle.'))}
+    ${p.sidebarRunningGroup?`<div class="running-options" role="group" aria-label="${title}">
+      ${toggle('sidebarRunningGroupKeepUnread',p.sidebarRunningGroupKeepUnread,
+        tr('在顶部分组保留未读会话','Keep unread chats in top group'),
+        tr('后台完成后尚未查看的会话，以及手动标为未读的会话，都会留在顶部。','Keep unread results and chats you mark as unread at the top.'))}
+      ${toggle('sidebarRunningGroupKeepRead',p.sidebarRunningGroupKeepRead,
+        tr('在顶部分组保留已查看会话','Keep read chats in top group'),
+        tr('查看后标题变灰，仍留在顶部。点「×」移除一条，或点「清空已读」批量移除。','Read chats stay at the top in grey. Use × to dismiss one or Clear read to remove all read chats.'))}
+    </div>`:''}
+  </section>`;
 }
 function fieldRow(p,field,values,title) {
   return `<div class="setting"><span>${title}</span>${choices(field,values,p[field],title)}</div>`;
@@ -462,7 +501,9 @@ function layoutForm(p) {
     ${fieldRow(p,'density',DENSITY,tr('间距','Density'))}
     ${fieldRow(p,'marks',MARKS,tr('项目标识','Project marks'))}
     ${toggle('connectedDot',p.connectedDot,tr('隐藏正常连接绿点','Hide green connection dot'),tr('检查中、降级或断开时仍显示提醒','Keep checking, degraded and disconnected alerts'))}
-  </section><section>
+  </section>
+  ${runningGroupForm(p)}
+  <section>
     <h3>${tr('入口与顺序','Entries and order')}</h3>
     <p>${tr('拖动左侧手柄排序。输入新名称，留空即可还原','Drag the handles to reorder. Clear a name to restore it.')}</p>
     ${entries}
@@ -516,7 +557,7 @@ function transferForm(state,device) {
       <button data-do="import">${tr('导入文件','Import file')}</button>
       <input hidden type="file" accept="application/json,.json" data-file>
     </div>
-    <p>${tr('文件为明文，只含外观和入口名称。导入前自动备份','Plain text file with appearance and entry names only. Backed up before import.')}</p>
+    <p>${tr('文件为明文，只含外观、入口名称和会话监控分组设置。导入前自动备份','Plain text file with appearance, entry names and running group settings only. Backed up before import.')}</p>
     <details data-transfer><summary>${tr('复制或粘贴配置文本','Copy or paste settings')}</summary>
       <textarea data-json aria-label="JSON" spellcheck="false" placeholder="JSON"></textarea>
       <div class="actions"><button data-do="copy">${tr('复制配置','Copy settings')}</button>
@@ -527,7 +568,7 @@ function transferForm(state,device) {
       <summary>${tr('加密同步到 GitHub Gist','Encrypted GitHub Gist sync')}</summary>
       <div class="cloud">
         <p>${tr('按需手动同步。请先在两台电脑用 GitHub CLI 登录同一个账号并授权 gist。只有点击下方操作才会连接 GitHub','Manual sync only. Sign in to the same account in GitHub CLI with gist access on both computers. Connections start only on request.')}</p>
-        <p>${tr('Secret Gist 持链接者可读，上传前用 AES-256-GCM 加密。只同步外观和入口名称，不含聊天、项目、备份或密钥','Anyone with the link can read a Secret Gist. AES-256-GCM encrypts appearance and entry names first. Chats, projects, backups and keys are excluded.')}</p>
+        <p>${tr('Secret Gist 持链接者可读，上传前用 AES-256-GCM 加密。只同步外观、入口名称和会话监控分组设置，不含聊天、项目、备份或密钥','Anyone with the link can read a Secret Gist. AES-256-GCM encrypts appearance, entry names and running group settings first. Chats, projects, backups and keys are excluded.')}</p>
         <div class="actions"><button data-do="login">${tr('检查登录','Check login')}</button>
           <span data-login class="muted"></span></div>
         <div class="actions"><button data-do="create">${tr('新建加密 Gist','New encrypted Gist')}</button></div>
@@ -836,7 +877,7 @@ function mountPanel(container,cfg,env) {
     if(disposed)env.afterClose?.(confirmed.profiles[SYSTEM]);
     else flushExternal();
   }
-  function commit(profiles,{forceBackup=false,repaint=true,focus}={}) {
+  function commit(profiles,{forceBackup=false,repaint=true,focus,applyLocal=device===SYSTEM}={}) {
     if(!transfers.canLeave())return;
     if(equal(profiles,state.profiles)&&!state.invalid){if(repaint)render(focus);return;}
     const now=Date.now();
@@ -847,7 +888,7 @@ function mountPanel(container,cfg,env) {
     pending=clone(state);
     if(repaint)render(focus);else preview();
     notify(tr('正在保存…','Saving…'));
-    if(device===SYSTEM||forceBackup)env.preview?.(state.profiles[SYSTEM]);
+    if(applyLocal)env.preview?.(state.profiles[SYSTEM]);
     void drain();
   }
   const edit=(fn,options={})=>{
@@ -855,7 +896,7 @@ function mountPanel(container,cfg,env) {
     next[device]=profile(next[device]);commit(next,options);
   };
   const replace=incoming=>{
-    transfers.clear();commit({...state.profiles,...clone(incoming)},{forceBackup:true});
+    transfers.clear();commit({...state.profiles,...clone(incoming)},{forceBackup:true,applyLocal:true});
   };
   const transfers=attachTransfers({root,find,getState:()=>state,getDevice:()=>device,replace,confirm:ask,notify,backend:env.backend,onIdle:flushExternal});
   function move(k,target,focus) {
@@ -876,6 +917,10 @@ function mountPanel(container,cfg,env) {
     const selector='button[data-do="'+op+'"]'+(id?'[data-id="'+id+'"]':'');
     const focus=button.matches(':focus-visible')?selector:undefined;
     try {
+      if(RUNNING_GROUP_FIELDS.includes(op)) {
+        edit(p=>p[op]=!p[op],{focus,forceBackup:true});
+        return;
+      }
       switch(op){
         case 'cancel':return;
         case 'device':case 'tab':
@@ -885,7 +930,8 @@ function mountPanel(container,cfg,env) {
           render(focus);break;
         case 'group':group=id;render(focus);break;
         case 'fold':fold=!fold;preview();find('.preview button')?.focus({preventScroll:true});break;
-        case 'preset':case 'reset':replace({[device]:preset(op==='reset'?'compact':id)});break;
+        case 'preset':replace({[device]:{...current(),...appearancePreset(id)}});break;
+        case 'reset':replace({[device]:preset()});break;
         case 'undo':{const old=undoPoint();if(old)replace({[device]:old});break;}
         case 'customIcons':case 'connectedDot':edit(p=>p[op]=!p[op],{focus});break;
         case 'up':case 'down':move(id,current().order.indexOf(id)+(op==='up'?-1:1),focus);break;

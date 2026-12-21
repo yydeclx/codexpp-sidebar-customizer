@@ -36,7 +36,9 @@ const CHOICES = {
   marks: ['native', 'color', 'simple'], weight: ['thin', 'normal', 'bold'],
   size: ['system', 'small', 'medium', 'large'], ink: ['system', 'accent', 'custom'],
 };
-const FIELDS = [...Object.keys(CHOICES), 'order', 'aliases', 'visibility', 'icons', 'connectedDot', 'customIcons', 'color'];
+const LEGACY_FIELDS = [...Object.keys(CHOICES), 'order', 'aliases', 'visibility', 'icons', 'connectedDot', 'customIcons', 'color'];
+const RUNNING_GROUP_FIELDS = ['sidebarRunningGroup', 'sidebarRunningGroupKeepUnread', 'sidebarRunningGroupKeepRead'];
+const FIELDS = [...LEGACY_FIELDS, ...RUNNING_GROUP_FIELDS];
 const exact = (obj, keys) => record(obj) && Object.keys(obj).length === keys.length && keys.every(k => Object.hasOwn(obj, k));
 
 function validAlias(name) {
@@ -45,7 +47,8 @@ function validAlias(name) {
 }
 
 function validProfile(p) {
-  return exact(p, FIELDS) && Object.entries(CHOICES).every(([k, values]) => values.includes(p[k])) &&
+  const known = exact(p, LEGACY_FIELDS) || (exact(p, FIELDS) && RUNNING_GROUP_FIELDS.every(k => typeof p[k] === 'boolean'));
+  return known && Object.entries(CHOICES).every(([k, values]) => values.includes(p[k])) &&
     typeof p.connectedDot === 'boolean' && typeof p.customIcons === 'boolean' &&
     typeof p.color === 'string' && /^#[a-f0-9]{6}$/i.test(p.color) &&
     Array.isArray(p.order) && p.order.length === ENTRIES.length && ENTRIES.every(k => p.order.includes(k)) &&
