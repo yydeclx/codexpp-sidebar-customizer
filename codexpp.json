@@ -1,9 +1,9 @@
 {
   "id": "hide-codexpp-sidebar-remix",
   "name": "Codex++ 侧栏定制",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "icon": "assets/icon.svg",
-  "description": "把 Codex++、任务面板和拓展放进一行。四套布局、36 枚图标、入口排序与收纳、异常状态提醒、分平台备份和可选加密同步。",
+  "description": "将侧栏入口合为一行，自定义图标和顺序",
   "engines": {
     "codexpp": 1
   },
