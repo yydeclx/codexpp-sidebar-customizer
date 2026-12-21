@@ -1,7 +1,7 @@
 {
   "id": "hide-codexpp-sidebar-remix",
   "name": "Codex++ 侧栏定制",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "icon": "assets/icon.svg",
   "description": "将侧栏入口合为一行，自定义图标和顺序",
   "engines": {
