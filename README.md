@@ -1,3 +1,9 @@
+> **本项目已停止维护**
+>
+> 感谢使用 Codex++ 侧栏定制。最终版本为 [v1.0.0](https://github.com/yydeclx/codexpp-sidebar-customizer/releases/tag/v1.0.0)，仍可下载使用。
+>
+> 后续不再提供功能更新或兼容性维护。升级 Codex 或 Codex++ 后，部分功能可能无法正常使用。
+
 把 Codex++、任务面板和拓展合为一行，在项目列表上方集中查看进行中和未读会话。
 
 ![侧栏三行与一行布局对比](assets/preview.png)
